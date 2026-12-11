@@ -74,6 +74,15 @@ export function sensitiveCleared(
   return sensitiveKeys.every((k) => !(k in kept));
 }
 
+/** True when dropping secret leaves email readable. Not encryption. */
+export function keptEmailAfterSecret(
+  record: Readonly<Record<string, string>>
+): { ok: false; reason: string } | { ok: true; email: string | null } {
+  const row = redact(record, ["secret"]);
+  if (!row.ok) return row;
+  return { ok: true, email: row.kept.email ?? null };
+}
+
 export type SharePreview = {
   keysShown: string[];
   keysHidden: string[];
